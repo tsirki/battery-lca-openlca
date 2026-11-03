@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+results_sl_vs_rec/
+*.xlsx
