@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -53,12 +54,19 @@ from pathlib import Path
 # CONFIGURATION
 # --------------------------------------------------------------------------
 
-# Preferred LCIA method (first match wins; case-insensitive substring).
-METHOD_PREFERENCES = ["IPCC 2021", "IPCC 2013", "EF 3.1", "EF 3.0", "CML"]
+# Preferred LCIA method (first match wins; exact name, else the shortest
+# name containing it, case-insensitive).
+METHOD_PREFERENCES = ["IPCC 2021", "IPCC 2013", "EF v3.1", "EF 3.1",
+                      "EF v3.0", "EF 3.0", "CML"]
 # Climate-change category inside that method (substring, case-insensitive).
+# CATEGORY_EXCLUDE is checked with "(...)" removed, so "total (excl. biogenic
+# CO2)" is kept while "biogenic (excl. CO2)" is dropped; "total" is preferred.
+# HORIZON_EXCLUDE is checked on the full name.
 CATEGORY_KEYWORDS = ["gwp 100", "gwp100", "climate change", "global warming"]
-CATEGORY_EXCLUDE = ["biogenic", "land use", "luluc", "fossil",
-                    "gwp20", "gwp 20", "20a", "gwp500", "gwp 500", "500a"]
+CATEGORY_EXCLUDE = ["biogenic", "land use", "luluc", "fossil", "aircraft",
+                    "removals"]
+HORIZON_EXCLUDE = ["gwp20", "gwp 20", "20a", "gwp500", "gwp 500", "500a",
+                   "gtp", "slcf"]
 
 # Optional: link a REAL electricity process from a free database you have
 # imported (e.g. ProBas+, NEEDS, ELCD). Put part of the process name here,
@@ -121,10 +129,12 @@ DERIVED = {
 # co2:    direct fossil CO2 emission per unit output (formula) or None
 # --------------------------------------------------------------------------
 
-ITEM = ("Number of items", None)          # None -> reference unit
-KWH = ("Energy", "kWh")
-KG = ("Mass", "kg")
-TKM = ("Goods transport (mass*distance)", "t*km")
+# (flow property names, unit): the first name found wins. openLCA reference
+# data and ecoinvent databases use different property names.
+ITEM = (("Number of items", "Number"), None)          # None -> reference unit
+KWH = (("Energy",), "kWh")
+KG = (("Mass",), "kg")
+TKM = (("Goods transport (mass*distance)", "Mass transport"), "t*km")
 
 PROCESSES = {
     # ---- background proxies (replace with database processes if you can)
@@ -297,15 +307,17 @@ class Builder:
 
     # ---- lookups ----------------------------------------------------------
     def unit(self, spec):
-        """(flow property name, unit name|None) -> (prop Ref, unit Ref)."""
+        """(flow property names, unit name|None) -> (prop Ref, unit Ref)."""
         if spec in self._units:
             return self._units[spec]
         o = self.o
-        prop_name, unit_name = spec
-        prop = self.c.get(o.FlowProperty, name=prop_name)
-        if prop is None:
-            sys.exit(f"Flow property '{prop_name}' not found. Create the "
-                     "database with 'Complete reference data'.")
+        prop_names, unit_name = spec
+        by_name = {d.name: d for d in self.c.get_descriptors(o.FlowProperty)}
+        d = next((by_name[n] for n in prop_names if n in by_name), None)
+        if d is None:
+            sys.exit(f"Flow property {' / '.join(prop_names)} not found. Create "
+                     "the database with 'Complete reference data'.")
+        prop = self.c.get(o.FlowProperty, d.id)
         group = self.c.get(o.UnitGroup, prop.unit_group.id)
         unit = next((u for u in group.units
                      if (u.is_ref_unit if unit_name is None else u.name == unit_name)),
@@ -324,20 +336,25 @@ class Builder:
                      "'openLCA LCIA methods' package from openLCA Nexus.")
         method = None
         for pref in METHOD_PREFERENCES:
-            method = next((m for m in methods if pref.lower() in m.name.lower()), None)
-            if method:
+            hits = [m for m in methods if pref.lower() in (m.name or "").lower()]
+            if hits:
+                method = next((m for m in hits if m.name.lower() == pref.lower()),
+                              min(hits, key=lambda m: len(m.name)))
                 break
         if method is None:
             print("Available methods:", *[m.name for m in methods], sep="\n  ")
             sys.exit("No preferred method found; edit METHOD_PREFERENCES.")
         full = self.c.get(o.ImpactMethod, method.id)
+        def bare(c):
+            return re.sub(r"\([^)]*\)", "", c.name.lower())
         cands = [c for c in full.impact_categories
                  if any(k in c.name.lower() for k in CATEGORY_KEYWORDS)
-                 and not any(x in c.name.lower() for x in CATEGORY_EXCLUDE)]
+                 and not any(x in bare(c) for x in CATEGORY_EXCLUDE)
+                 and not any(x in c.name.lower() for x in HORIZON_EXCLUDE)]
         if not cands:
             print("Categories:", *[c.name for c in full.impact_categories], sep="\n  ")
             sys.exit("No climate-change category found; edit CATEGORY_KEYWORDS.")
-        cat = sorted(cands, key=lambda c: len(c.name))[0]
+        cat = sorted(cands, key=lambda c: ("total" not in bare(c), len(c.name)))[0]
         print(f"LCIA method : {full.name}\nCategory    : {cat.name}")
         return full.to_ref(), cat
 
