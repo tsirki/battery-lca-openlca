@@ -1,66 +1,195 @@
-# Battery LCA with openLCA: teaching models
+# Battery LCA in openLCA — Οδηγός Προετοιμασίας Φοιτητών (GREET 2025)
 
-Two LCA models for teaching, built for **openLCA 2.x + ecoinvent**:
+Αυτό το αποθετήριο περιέχει τις αναλυτικές οδηγίες προετοιμασίας για το εργαστήριο **Ανάλυσης Κύκλου Ζωής (LCA) Μπαταριών** στο λογισμικό **openLCA 2.x**, με χρήση της βάσης **GREET 2025**.
 
-1. **`second_life/`**: Second life vs direct recycling of an EV battery at end of first life (SOH-dependent).
-2. **`cell_lci/`**: End-to-end, cradle-to-gate LCI of battery cells: **NCA, NMC532, NMC622, NMC811, NMC900, LFP, Na-ion (NaNFM442) and LMFP**, in high-energy (HE) and high-power (HP) designs.
+> 📌 **Στόχος πριν το μάθημα:** Να έχετε εγκαταστήσει το **openLCA 2.x** στον υπολογιστή σας και να έχετε εισαγάγει επιτυχώς τη βάση **GREET 2025** (`battery_cells_greet2025_jsonld.zip`), ώστε στο μάθημα να ξεκινήσουμε κατευθείαν τη μοντελοποίηση και την ανάλυση.
 
-Background notes and the research behind both models are in `docs/`.
+---
 
+## Περιεχόμενα
+
+1. [Λήψη & Εγκατάσταση του openLCA 2.x](#1-λήψη--εγκατάσταση-του-openlca-2x)
+2. [Λήψη του Αρχείου Βάσης (GREET 2025)](#2-λήψη-του-αρχείου-βάσης-greet-2025)
+3. [Εισαγωγή της Βάσης στο openLCA (Import JSON-LD)](#3-εισαγωγή-της-βάσης-στο-openlca-import-json-ld)
+4. [Έλεγχος ότι Όλα Φορτώθηκαν Σωστά](#4-έλεγχος-ότι-όλα-φορτώθηκαν-σωστά)
+5. [Η Δομή της Μοντελοποίησης & Οδηγός Αναπαραγωγής (`LFP HE`)](#5-η-δομή-της-μοντελοποίησης--οδηγός-αναπαραγωγής-lfp-he)
+6. [Συχνά Λάθη & Troubleshooting](#6-συχνά-λάθη--troubleshooting)
+
+---
+
+## 1. Λήψη & Εγκατάσταση του openLCA 2.x
+
+1. Μεταβείτε στην επίσημη σελίδα λήψης: **[https://www.openlca.org/download/](https://www.openlca.org/download/)**
+2. Επιλέξτε το λειτουργικό σας σύστημα (**Windows 64-bit**, **macOS Intel / Apple Silicon** ή **Linux**) και κατεβάστε την έκδοση **openLCA 2.x** (π.χ. 2.1, 2.2 ή νεότερη).
+3. **Εγκατάσταση ανά λειτουργικό σύστημα:**
+   - **Windows:** Εκτελέστε τον installer (`.exe`) ή αποσυμπιέστε το αρχείο `.zip` σε έναν φάκελο με δικαιώματα εγγραφής (π.χ. `C:\openLCA\`) και ανοίξτε το `openLCA.exe`.
+   - **macOS:** Ανοίξτε το `.dmg` και σύρετε το `openLCA.app` στον φάκελο **Applications**.
+     *Αν εμφανιστεί ειδοποίηση ασφαλείας για μη επαληθευμένο προγραμματιστή:* κάντε **δεξί κλικ** στο `openLCA.app` → **Open**, ή πηγαίνετε **System Settings → Privacy & Security → Open Anyway**.
+   - **Linux:** Αποσυμπιέστε το `.tar.gz` και εκτελέστε `./openLCA`.
+4. **Προαιρετική ρύθμιση μνήμης:**
+   - Αφού ανοίξει το openLCA, μπορείτε να ελέγξετε από **File → Settings → Configuration** το **Maximum memory usage (MB)** (συνιστάται `2048`–`4096` MB εφόσον ο υπολογιστής σας έχει τουλάχιστον 8 GB RAM).
+
+---
+
+## 2. Λήψη του Αρχείου Βάσης (GREET 2025)
+
+Κατεβάστε το πακέτο **`battery_cells_greet2025_jsonld.zip`** και κρατήστε το αρχείο σε μορφή ZIP.
+
+- **[Λήψη από Google Drive](https://drive.google.com/file/d/1-BAyK5kGcUCkT4xNFL-Bagu_l1nXjQOy/view?usp=sharing)**
+- [Εναλλακτική λήψη από το GitHub](./battery_cells_greet2025_jsonld.zip?raw=1)
+
+> ⚠️ **Προσοχή:** Μην αποσυμπιέσετε το `.zip`! Το openLCA εισάγει το αρχείο `.zip` απευθείας όπως είναι.
+
+---
+
+## 3. Εισαγωγή της Βάσης στο openLCA (Import JSON-LD)
+
+Ακολουθήστε τα βήματα με τη σειρά:
+
+### Βήμα 3.1 — Δημιουργία νέας βάσης με Reference Data
+1. Ανοίξτε το **openLCA**.
+2. Στο αριστερό παράθυρο **Navigation**, κάντε δεξί κλικ → **New database** (ή από το μενού **Database → New database**).
+3. Δώστε ένα όνομα στη βάση (π.χ. `battery_greet2025`).
+4. Στην επιλογή **Database content**, επιλέξτε **ΟΠΩΣΔΗΠΟΤΕ `Complete reference data`**.
+   > ⛔ **Μην επιλέξετε `Empty database`!** Χωρίς το *Complete reference data* λείπουν οι βασικές μονάδες μέτρησης (`kg`, `kWh`, `MJ`) και οι στοιχειώδεις ροές (όπως `Carbon dioxide, fossil`), οπότε η εισαγωγή μπορεί να αποτύχει ή να αφήσει ελλείψεις.
+5. Πατήστε **Finish**. Η νέα βάση θα ανοίξει αυτόματα (αν όχι, κάντε διπλό κλικ πάνω της στο *Navigation*).
+
+### Βήμα 3.2 — Εισαγωγή του `.zip`
+1. Από το επάνω μενού επιλέξτε **File → Import → Linked data (JSON-LD)**.
+2. Πατήστε **Next** (ή **From file**), βρείτε το αρχείο **`battery_cells_greet2025_jsonld.zip`** που κατεβάσατε και επιλέξτε το.
+3. Πατήστε **Finish** και περιμένετε λίγα δευτερόλεπτα να ολοκληρωθεί η εισαγωγή.
+
+---
+
+## 4. Έλεγχος ότι Όλα Φορτώθηκαν Σωστά
+
+Στο αριστερό παράθυρο **Navigation**, ανοίξτε τους παρακάτω φακέλους για να επιβεβαιώσετε ότι η εισαγωγή πέτυχε:
+
+1. **`Processes → Battery cells (GREET 2025)`**:
+   - **`Background proxies`:** Περιέχει **30 διεργασίες** με πρόθεμα **`[GREET25]`** (π.χ. `[GREET25] lithium carbonate | GLO`, `[GREET25] anode, graphite, for Li-ion battery | CN`, `[GREET25] electricity, high voltage | RER`). Κάθε διεργασία περιέχει πραγματικές στοιχειώδεις ροές (εκπομπές αέρα, κατανάλωση νερού και ορυκτή ενέργεια από το Argonne R&D GREET 2025 Rev1).
+   - **`Cells`:** Περιέχει τις **16 κυψέλες** (8 χημείες × σχεδιασμοί `HE` High-Energy και `HP` High-Power), οργανωμένες σε διαδοχικές διεργασίες `P1`–`P5`.
+2. **`Indicators and parameters → Global parameters`**:
+   - **`nmp_rec`** (default `0.0`): ποσοστό ανάκτησης διαλύτη NMP.
+   - **`ef_elec`** (default `0.354429`): συντελεστής κλιματικής αλλαγής ηλεκτρισμού (`kg CO₂e/kWh`).
+   - **`ef_heat`** (default `0.081264`): συντελεστής κλιματικής αλλαγής θερμότητας φυσικού αερίου (`kg CO₂e/MJ`).
+3. **`Indicators and parameters → Impact assessment methods`**:
+   - **`GREET 2025 Multi-Indicator (AR6)`** με 6 κατηγορίες επιπτώσεων: *Climate change (GWP100, AR6)*, *Fossil energy demand (CED)*, *Water consumption*, *Terrestrial acidification*, *Particulate matter formation*, *Photochemical oxidant formation*.
+
+---
+
+## 5. Η Δομή της Μοντελοποίησης & Οδηγός Αναπαραγωγής (`LFP HE`)
+
+Για να κατανοήσετε πώς είναι χτισμένο το μοντέλο στο openLCA, παρακάτω περιγράφεται βήμα-βήμα η δομή της αλυσίδας παραγωγής για την κυψέλη **`LFP HE` (Lithium Iron Phosphate — High Energy)** ανά λειτουργική μονάδα **`1 kWh` κυψέλης** (`1 kWh_cell`).
+
+### 5.1 Πώς Συνδέονται οι Διεργασίες (Foreground vs Background)
+Κάθε κυψέλη ακολουθεί μια αλυσίδα σταδίων (`P1 → P5`). Επειδή το **LFP** ($\text{LiFePO}_4$) συντίθεται απευθείας σε στερεή φάση (solid-state) χωρίς στάδιο συγκαταβύθισης υδροξειδίων, **δεν έχει στάδιο `P1`** — ξεκινά από το **`P2`**:
+
+```text
+Li₂CO₃, DAP, Fe₃O₄, ηλεκτρισμός
+  └─► P2  Σύνθεση ενεργού υλικού καθόδου (1.953125 kg)
+        └─► P3  Ηλεκτρόδιο καθόδου (2.270005 kg) ─────┐
+                                                     ├─► P5  Συναρμολόγηση κυψέλης (1.0 kWh)
+Γραφίτης, carbon black, CMC, SBR, νερό, φύλλο χαλκού     │
+  └─► P4  Ηλεκτρόδιο ανόδου (1.379253 kg) ─────────────┘
 ```
-second_life/sl_vs_recycling_openlca.py   builds and runs the SL-vs-recycling model in openLCA (olca-ipc)
-cell_lci/data/LCI_degen2025_openLCA.csv  572-row LCI per 1 kWh_cell, with ecoinvent 3.10 providers
-cell_lci/data/degen2025_bom_per_kWh_cell.csv  BOM transcribed from Degen et al. (2025), Fig. 3
-cell_lci/tools/build_lci.py              regenerates the LCI CSV from Degen's Supplement S2 (Excel)
-cell_lci/tools/lmfp_design.py            Degen's electrode-design model in Python, applied to LMFP
-cell_lci/tools/validate.py               recomputes GWP from the CSV and compares it with Degen
-docs/                                    research notes, verification, openLCA modelling guide
-```
 
-## 1. Second life vs recycling
+**Βασικοί κανόνες μοντελοποίησης που έχουμε εφαρμόσει:**
+* Όλες οι ποσότητες σε κάθε στάδιο είναι ήδη ανηγμένες ανά **`1.0 kWh` τελικής κυψέλης**.
+* Παραπροϊόντα της σύνθεσης (όπως $\text{NH}_3$ στο `P2`) αποκόπτονται (**cut-off**: δεν εισάγονται ως ροές).
+* Οι χημείες με ανθρακικό λίθιο (όπως το `LFP`) εκπέμπουν στο `P2` **άμεσο `Carbon dioxide, fossil`** (elementary flow στον αέρα) από τη θερμική διάσπαση του $\text{Li}_2\text{CO}_3$.
+* Ο διαλύτης **NMP** στο `P3` και ο ηλεκτρισμός ανάκτησής του ελέγχονται από την παράμετρο **`nmp_rec`**.
 
-```bash
-pip install olca-ipc
-python second_life/sl_vs_recycling_openlca.py --dry-run     # no openLCA needed
-# openLCA: open a database, then Tools > Developer tools > IPC Server > Start (port 8080)
-python second_life/sl_vs_recycling_openlca.py --port 8080
-```
+---
 
-- Same functional unit for both scenarios: end-of-life management of one 60 kWh EV battery **plus** delivery of `E_sl` kWh of stationary storage.
-- The direct-recycling scenario covers the same storage service with a share of a new stationary battery (system expansion).
-- Global parameters (SOH, efficiency, grid CO₂, …) drive the model. The script runs one-at-a-time sensitivity and cross-checks openLCA against a pure-Python version of the same formulas.
-- **All numbers are hypothetical teaching values.** The background uses parametric proxies; you can link real electricity via `ELECTRICITY_PROCESS_SEARCH`.
+### 5.2 Πώς να Αναπαράγετε Χειροκίνητα τα Processes του `LFP HE` στο openLCA
+*(Μπορείτε να φτιάξετε έναν νέο φάκελο π.χ. `Processes → Practice → LFP HE` ώστε να μην τροποποιήσετε τα έτοιμα.)*
 
-## 2. Cell LCI (Degen et al. 2025 + LMFP)
+#### Βήμα Α — Δημιουργία των 4 Ενδιάμεσων Ροών (`Flows`)
+1. Δεξί κλικ στο **`Flows` → New flow** (Flow type: **Product**).
+2. Δημιουργήστε τις εξής 4 ροές:
+   - `Practice LFP cathode active material` · Reference flow property: **`Mass`** (`kg`)
+   - `Practice LFP cathode, HE` · Reference flow property: **`Mass`** (`kg`)
+   - `Practice LFP anode, HE` · Reference flow property: **`Mass`** (`kg`)
+   - `Practice battery cell LFP HE` · Reference flow property: **`Energy`** (θα χρησιμοποιηθεί σε **`kWh`**)
 
-- The LCI for NCA–NMC900, LFP and NaNFM442 is generated **directly from Degen et al. (2025), Supplement S2**, with no retyping.
-- `validate.py` reproduces Degen's published GWP for all **14 cells within ±0.0%** (ecoinvent 3.10, ReCiPe 2016 H).
-- **LMFP (LiMn₀.₆Fe₀.₄PO₄) is not in Degen.** It is built with Degen's own electrode-design rules. `lmfp_design.py` first rebuilds Degen's LFP and NMC811 BOMs (max. deviation 0.1%) and then applies them with the assumptions listed at the top of that file (3.70 V, 150 mAh/g, 3.75 g/cm³). **Treat LMFP as a model estimate.** The Mn₃O₄ provider factor is a placeholder.
+#### Βήμα Β — Δημιουργία των 4 Διεργασιών (`P2`, `P3`, `P4`, `P5`)
+Για καθεμία κάνετε **δεξί κλικ στο `Processes` → New process**, επιλέγετε την αντίστοιχη ροή εξόδου ως **Quantitative reference**, ανοίγετε το tab **`Inputs/Outputs`** και συμπληρώνετε:
 
-```bash
-cd cell_lci/tools
-python validate.py ../data/LCI_degen2025_openLCA.csv
-python lmfp_design.py                       # design-model self-test + LMFP BOM
-python build_lci.py <path/to/jiec13594-sup-0002-suppmat.xlsx> ../data/LCI_degen2025_openLCA.csv
-```
+##### 1) `P2 CAM solid-state synthesis - Practice LFP HE`
+* **Output (Quantitative reference ✓):** `Practice LFP cathode active material` = **`1.953125 kg`**
+* **Output (χωρίς ✓ — Elementary flow):** `Carbon dioxide, fossil` (`Emission to air/unspecified`) = **`0.272433 kg`**
+* **Inputs:**
 
-| Cell (HE) | GWP kg CO₂e/kWh_cell |
-|---|---|
-| NMC532 | 84.0 |
-| NMC622 | 83.3 |
-| NaNFM442 | 74.8 |
-| NMC811 | 65.5 |
-| NCA | 62.3 |
-| LFP | 59.3 |
-| NMC900 | 56.8 |
-| LMFP *(own model)* | 54.7 |
+| Flow (Είσοδος) | Ποσότητα | Μονάδα | Provider (Σύνδεση) |
+|---|---:|---|---|
+| `lithium carbonate [GREET 2025]` | `0.457395` | `kg` | `[GREET25] lithium carbonate \| GLO` |
+| `diammonium phosphate [GREET 2025]` | `1.634944` | `kg` | `[GREET25] diammonium phosphate \| RER` |
+| `magnetite [GREET 2025]` | `0.95551` | `kg` | `[GREET25] magnetite \| GLO` |
+| `electricity, high voltage [GREET 2025]` | `12.404004` | `kWh` | `[GREET25] electricity, high voltage \| RER` |
 
-See [`docs/cell_lci_openlca_guide.md`](docs/cell_lci_openlca_guide.md) for how to build this in openLCA.
+##### 2) `P3 Cathode electrode - Practice LFP HE`
+* **Output (Quantitative reference ✓):** `Practice LFP cathode, HE` = **`2.270005 kg`**
+* **Inputs:**
 
-## Sources and licence
+| Flow (Είσοδος) | Ποσότητα / Τύπος (Amount) | Μονάδα | Provider (Σύνδεση) |
+|---|---|---|---|
+| `Practice LFP cathode active material` | `1.953125` | `kg` | `P2 CAM solid-state synthesis - Practice LFP HE` |
+| `carbon black [GREET 2025]` | `0.084005` | `kg` | `[GREET25] carbon black \| GLO` |
+| `polyvinylfluoride [proxy for PVDF] [GREET 2025]` | `0.063004` | `kg` | `[GREET25] polyvinylfluoride [proxy for PVDF] \| GLO` |
+| `N-methyl-2-pyrrolidone [GREET 2025]` | **`2.100134 * (1 - nmp_rec)`** | `kg` | `[GREET25] N-methyl-2-pyrrolidone \| GLO` |
+| `electricity, high voltage [GREET 2025]` | **`2.100134 * nmp_rec * 2.16`** | `kWh` | `[GREET25] electricity, high voltage \| RER` |
+| `aluminium collector foil, for Li-ion battery [GREET 2025]` | `0.169871` | `kg` | `[GREET25] aluminium collector foil, for Li-ion battery \| GLO` |
 
-- Degen, F., Mitterfellner, M., Kampker, A. (2025). *Comparative life cycle assessment of lithium-ion, sodium-ion, and solid-state battery cells for electric vehicles.* J. Ind. Ecol. 29:113–128. https://doi.org/10.1111/jiec.13594. Published under **CC BY-NC-ND 4.0**. The LCI here is derived from its supplementary data, so keep this repository **private / non-commercial** and cite the paper. The supplementary files themselves are not included; download them from the journal.
-- Peiseler, L. et al. (2024). *Carbon footprint distributions of lithium-ion batteries and their materials.* Nat. Commun. 15:10301. https://doi.org/10.1038/s41467-024-54634-y
-- Dai, Q. et al. (2019). *Life Cycle Analysis of Lithium-Ion Batteries for Automotive Applications.* Batteries 5:48. https://doi.org/10.3390/batteries5020048
-- Zhang, Y. et al. (2026). *Carbon footprint and carbon-related costs of LFP and NMC811 traction battery packs in China.* Int. J. LCA 31:178. https://doi.org/10.1007/s11367-026-02749-3
-- ecoinvent 3.10 dataset names are those used by Degen. You need your own ecoinvent licence.
+##### 3) `P4 Anode electrode - Practice LFP HE`
+* **Output (Quantitative reference ✓):** `Practice LFP anode, HE` = **`1.379253 kg`**
+* **Inputs:**
+
+| Flow (Είσοδος) | Ποσότητα | Μονάδα | Provider (Σύνδεση) |
+|---|---:|---|---|
+| `anode, graphite, for Li-ion battery [GREET 2025]` | `0.954861` | `kg` | `[GREET25] anode, graphite, for Li-ion battery \| CN` |
+| `carbon black [GREET 2025]` | `0.010051` | `kg` | `[GREET25] carbon black \| GLO` |
+| `carboxymethyl cellulose, powder [GREET 2025]` | `0.026937` | `kg` | `[GREET25] carboxymethyl cellulose, powder \| GLO` |
+| `synthetic rubber [GREET 2025]` | `0.013268` | `kg` | `[GREET25] synthetic rubber \| GLO` |
+| `water, deionised [GREET 2025]` | `1.005117` | `kg` | `[GREET25] water, deionised \| RER` |
+| `copper collector foil, for Li-ion battery [GREET 2025]` | `0.374136` | `kg` | `[GREET25] copper collector foil, for Li-ion battery \| GLO` |
+
+##### 4) `P5 Cell assembly, formation & aging - Practice LFP HE`
+* **Output (Quantitative reference ✓):** `Practice battery cell LFP HE` = **`1.0 kWh`**
+* **Inputs:**
+
+| Flow (Είσοδος) | Ποσότητα | Μονάδα | Provider (Σύνδεση) |
+|---|---:|---|---|
+| `Practice LFP cathode, HE` | `2.270005` | `kg` | `P3 Cathode electrode - Practice LFP HE` |
+| `Practice LFP anode, HE` | `1.379253` | `kg` | `P4 Anode electrode - Practice LFP HE` |
+| `polyethylene, high density, granulate [GREET 2025]` | `0.188746` | `kg` | `[GREET25] polyethylene, high density, granulate \| GLO` |
+| `extrusion, plastic film [GREET 2025]` | `0.188746` | `kg` | `[GREET25] extrusion, plastic film \| GLO` |
+| `electrolyte, for Li-ion battery [GREET 2025]` | `0.650935` | `kg` | `[GREET25] electrolyte, for Li-ion battery \| GLO` |
+| `sheet rolling, steel [rolling only, no steel] [GREET 2025]` | `0.669998` | `kg` | `[GREET25] sheet rolling, steel [rolling only, no steel] \| GLO` |
+| `electricity, high voltage [GREET 2025]` | `16.165184` | `kWh` | `[GREET25] electricity, high voltage \| RER` |
+| `heat, district or industrial, natural gas [GREET 2025]` | **`56.287595`** | **`MJ`** | `[GREET25] heat, district or industrial, natural gas \| RER` |
+
+> ⚠️ **Προσοχή:** Η θερμότητα φυσικού αερίου στο `P5` είναι σε **`MJ`** (`56.287595 MJ`), **όχι** σε `kWh`! Πατήστε **Save** (`Ctrl+S` / `Cmd+S`) σε κάθε διεργασία.
+
+#### Βήμα Γ — Δημιουργία του `Product System`
+*(Το ίδιο ισχύει και για οποιαδήποτε από τις έτοιμες κυψέλες του φακέλου `Cells/`!)*
+1. Ανοίξτε τη διεργασία **`P5 Cell assembly, formation & aging`** (είτε τη δική σας είτε την έτοιμη).
+2. Στο tab `General information`, πατήστε **`Create product system`** (πάνω δεξιά).
+3. Βεβαιωθείτε ότι είναι επιλεγμένα:
+   - **`Auto-link processes`**
+   - Provider linking: **`Prefer default providers`**
+4. Πατήστε **Finish**.
+5. Ελέγξτε στο `General information` του νέου Product System ότι το **Target amount** είναι **`1.0`** και η μονάδα (**Unit**) είναι **`kWh`** (αν γράφει `MJ`, αλλάξτε το σε `kWh`).
+6. Ανοίξτε το tab **`Model graph`** για να επιβεβαιώσετε οπτικά ότι συνδέθηκαν όλα τα στάδια (`P2 → P3 → P5` και `P4 → P5`).
+
+---
+
+## 6. Συχνά Λάθη & Troubleshooting
+
+* **Λείπουν μονάδες μέτρησης (`kg`, `kWh`, `MJ`) ή αποτυγχάνει το import:**
+  Δημιουργήσατε *Empty database* αντί για **`Complete reference data`**. Φτιάξτε νέα βάση επιλέγοντας `Complete reference data` και επαναλάβετε το import.
+* **Αποσυμπιέσατε το `.zip` και δεν το βλέπει το Import:**
+  Επιλέξτε απευθείας το αρχείο **`.zip`** μέσα από **File → Import → Linked data (JSON-LD)**.
+* **Λάθος μονάδα ενέργειας (`MJ` vs `kWh`):**
+  Στις διεργασίες με ιδιότητα `Energy`, το openLCA συχνά προεπιλέγει `MJ`. Ελέγξτε τόσο το `P5` (όπου η θερμότητα είναι `MJ` και το ρεύμα/προϊόν κυψέλης είναι `kWh`) όσο και το **Target unit** του `Product System` (`1.0 kWh`).
+* **Κενός `Default provider`:**
+  Κάθε product input (εκτός αν υπάρχει μόνο 1 παραγωγός για τη συγκεκριμένη ροή) πρέπει να έχει συμπληρωμένο **Provider** στο tab `Inputs/Outputs`, αλλιώς η αλυσίδα διακόπτεται.
