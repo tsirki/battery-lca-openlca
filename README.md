@@ -2,7 +2,7 @@
 
 Αυτό το αποθετήριο περιέχει τις αναλυτικές οδηγίες προετοιμασίας για το εργαστήριο **Ανάλυσης Κύκλου Ζωής (LCA) Μπαταριών** στο λογισμικό **openLCA 2.x**, με χρήση της βάσης **GREET 2025**.
 
-> 📌 **Στόχος πριν το μάθημα:** Να έχετε εγκαταστήσει το **openLCA 2.x** στον υπολογιστή σας και να έχετε εισαγάγει επιτυχώς τη βάση **GREET 2025** (`battery_cells_greet2025_jsonld.zip`), ώστε στο μάθημα να ξεκινήσουμε κατευθείαν τη μοντελοποίηση και την ανάλυση.
+> 📌 **Στόχος πριν το μάθημα:** Να έχετε εγκαταστήσει το **openLCA 2.x** στον υπολογιστή σας, να έχετε εισαγάγει τη βάση **GREET 2025** (`battery_cells_greet2025_jsonld.zip`) **και** το δωρεάν πακέτο μεθόδων εκτίμησης επιπτώσεων **`openLCA LCIA methods`** (`ReCiPe 2016`, `IPCC 2021`, `EF 3.1`) από το **openLCA Nexus**, ώστε στο μάθημα να ξεκινήσουμε κατευθείαν τη μοντελοποίηση και την ανάλυση.
 
 ---
 
@@ -35,7 +35,8 @@
 
 Κατεβάστε το πακέτο **`battery_cells_greet2025_jsonld.zip`** (238 KB) και κρατήστε το αρχείο σε μορφή ZIP:
 
-- 👉 **[Άμεση λήψη από το GitHub (`battery_cells_greet2025_jsonld.zip`)](./battery_cells_greet2025_jsonld.zip?raw=1)** 
+- 👉 **[Άμεση λήψη από το GitHub (`battery_cells_greet2025_jsonld.zip`)](./battery_cells_greet2025_jsonld.zip?raw=1)** *(προτεινόμενο — πάντα η πιο πρόσφατη έκδοση)*
+- [Εναλλακτική λήψη από Google Drive](https://drive.google.com/file/d/1-BAyK5kGcUCkT4xNFL-Bagu_l1nXjQOy/view?usp=sharing)
 
 > ⚠️ **Προσοχή:** Μην αποσυμπιέσετε το `.zip`! Το openLCA εισάγει το αρχείο `.zip` απευθείας όπως είναι.
 
@@ -58,10 +59,18 @@
 2. Πατήστε **Next** (ή **From file**), βρείτε το αρχείο **`battery_cells_greet2025_jsonld.zip`** που κατεβάσατε και επιλέξτε το.
 3. Πατήστε **Finish** και περιμένετε λίγα δευτερόλεπτα να ολοκληρωθεί η εισαγωγή.
 
-### Βήμα 3.3 *(Προαιρετικό)* — Δωρεάν επίσημες μέθοδοι LCIA (`ReCiPe 2016`, `IPCC 2021`, `EF 3.1`)
-Το πακέτο περιλαμβάνει ήδη την έτοιμη μέθοδο **`GREET 2025 Multi-Indicator (AR6)`** (7 κατηγορίες επιπτώσεων), οπότε **δεν** απαιτείται κάτι άλλο για να ξεκινήσετε. Αν θέλετε επιπλέον να τρέξετε τις επίσημες μεθόδους **`ReCiPe 2016 Midpoint (H)`**, **`IPCC 2021`** ή **`EF 3.1`**:
-1. Κατεβάστε δωρεάν το **`openLCA LCIA methods`** από το [openLCA Nexus](https://nexus.openlca.org/database/openLCA%20LCIA%20methods).
-2. Κάντε το Import στην ίδια βάση (`File → Import → Other → JSON package zip` / `Linked data (JSON-LD)`). Όλες οι στοιχειώδεις ροές της βάσης είναι συνδεδεμένες στα επίσημα UUIDs του openLCA (EcoSpold 2), οπότε οι δείκτες (`Climate change`, `Fossil resource scarcity`, `Water use`, `Terrestrial acidification`, `Particulate matter formation`, `Photochemical oxidant formation`, `Ozone depletion`) υπολογίζονται απευθείας.
+### Βήμα 3.3 — Λήψη & Εισαγωγή Μεθόδων LCIA από το openLCA Nexus (`ReCiPe 2016`, `IPCC 2021`, `EF 3.1`)
+Το `.zip` της βάσης περιλαμβάνει μόνο την ενσωματωμένη μέθοδο `GREET 2025 Multi-Indicator (AR6)`. Για να εκτελέσουμε στο μάθημα υπολογισμούς με τις επίσημες μεθόδους (**`ReCiPe 2016 Midpoint (H)`**, **`IPCC 2021`**, **`EF 3.1`**), κατεβάζουμε το **δωρεάν** επίσημο πακέτο μεθόδων από το **openLCA Nexus**:
+
+1. Μεταβείτε στο **[openLCA Nexus — `openLCA LCIA methods`](https://nexus.openlca.org/database/openLCA%20LCIA%20methods)** *(ή μπείτε στο [https://nexus.openlca.org](https://nexus.openlca.org) και αναζητήστε `openLCA LCIA methods`)*.
+2. Κάντε **Register / Login** *(απαιτείται δωρεάν λογαριασμός στο openLCA Nexus για τη λήψη)*.
+3. Επιλέξτε την πιο πρόσφατη έκδοση συμβατή με **openLCA 2.x** (π.χ. `openLCA LCIA methods v2.x`), προσθέστε την στο καλάθι (**0 € — Free**) / πατήστε **Download** για να κατεβάσετε το αρχείο **`.zip`**.
+   > ⚠️ **Προσοχή:** Μην αποσυμπιέσετε ούτε αυτό το `.zip`!
+4. Επιστρέψτε στο **openLCA** (βεβαιωθείτε ότι είναι ανοιχτή η βάση **`battery_greet2025`**).
+5. Επιλέξτε **File → Import → Other → JSON package zip** *(ή **Linked data (JSON-LD)** / **openLCA LCIA methods** ανάλογα με το format του πακέτου που κατεβάσατε)*, επιλέξτε το `.zip` του `openLCA LCIA methods` και πατήστε **Finish**.
+6. Περιμένετε **1–2 λεπτά** μέχρι να ολοκληρωθεί η εισαγωγή *(περιέχει δεκάδες επίσημες μεθόδους LCIA — μην κλείσετε το openLCA κατά τη διάρκεια)*.
+
+> 💡 Επειδή όλες οι στοιχειώδεις ροές της βάσης μας χρησιμοποιούν τα επίσημα UUIDs του openLCA (EcoSpold 2), οι δείκτες του **`ReCiPe 2016 Midpoint (H)`** (`Climate change`, `Fossil resource scarcity`, `Water use`, `Terrestrial acidification`, `Particulate matter formation`, `Photochemical oxidant formation`, `Ozone depletion`) συνδέονται αυτόματα.
 
 ---
 
@@ -78,8 +87,8 @@
    - **`ef_elec`** (default `0.354429`): συντελεστής κλιματικής αλλαγής ηλεκτρισμού (`kg CO₂e/kWh`).
    - **`ef_heat`** (default `0.081264`): συντελεστής κλιματικής αλλαγής θερμότητας φυσικού αερίου (`kg CO₂e/MJ`).
 3. **`Indicators and parameters → Impact assessment methods`**:
-   - **`GREET 2025 Multi-Indicator (AR6)`** με **7 κατηγορίες επιπτώσεων**: *Climate change (GWP100, AR6)*, *Fossil energy demand (CED)*, *Fossil resource scarcity (ReCiPe H)*, *Water consumption*, *Terrestrial acidification (air, ReCiPe H)*, *Particulate matter formation (ReCiPe H)*, *Photochemical oxidant formation (ReCiPe H)*.
-   - *(Προαιρετικά)* Επειδή και οι **15 στοιχειώδεις ροές** χρησιμοποιούν τα επίσημα UUIDs του openLCA (`Complete reference data`), μπορείτε να εισαγάγετε και το δωρεάν πακέτο **`openLCA LCIA methods`** από το [openLCA Nexus](https://nexus.openlca.org/database/openLCA%20LCIA%20methods) και να τρέξετε απευθείας **`ReCiPe 2016 Midpoint (H)`**, **`IPCC 2021`** ή **`EF 3.1`** πάνω στο ίδιο μοντέλο!
+   - **`GREET 2025 Multi-Indicator (AR6)`** (ενσωματωμένη στο `.zip`, **7 κατηγορίες**: *Climate change (GWP100, AR6)*, *Fossil energy demand (CED)*, *Fossil resource scarcity (ReCiPe H)*, *Water consumption*, *Terrestrial acidification (air, ReCiPe H)*, *Particulate matter formation (ReCiPe H)*, *Photochemical oxidant formation (ReCiPe H)*).
+   - **`ReCiPe 2016 Midpoint (H)`** (καθώς και `IPCC 2021`, `EF 3.1` κ.ά.) από το πακέτο **`openLCA LCIA methods`** του openLCA Nexus (Βήμα 3.3).
 
 ---
 
@@ -194,9 +203,13 @@
 4. Πατήστε **Finish**.
 5. Ελέγξτε στο `General information` του νέου Product System ότι το **Target amount** είναι **`1.0`** και η μονάδα (**Unit**) είναι **`kWh`** (αν γράφει `MJ`, αλλάξτε το σε `kWh`).
 6. Ανοίξτε το tab **`Model graph`** για να επιβεβαιώσετε οπτικά ότι συνδέθηκαν όλα τα στάδια (`P2 → P3 → P5` και `P4 → P5`).
-7. Πατήστε **Calculate** επιλέγοντας **`GREET 2025 Multi-Indicator (AR6)`** (ή το επίσημο **`ReCiPe 2016 Midpoint (H)`** αν το έχετε εισαγάγει) και ελέγξτε τις τιμές αναφοράς:
-   - **`LFP HE` (base):** **`50,38 kg CO₂e/kWh`** | `775,0 MJ CED` | `18,45 kg oil eq` | `0,294 m³` νερό.
-   - **`NMC811 HE` (base):** **`62,43 kg CO₂e/kWh`** | `913,3 MJ CED` | `21,74 kg oil eq` | `0,290 m³` νερό *(με `nmp_rec = 0.9` & `ef_elec = 0.1` πέφτει στα **`50,13 kg CO₂e/kWh`**)*.
+7. Πατήστε **Calculate** επιλέγοντας **`ReCiPe 2016 Midpoint (H)`** (ή **`GREET 2025 Multi-Indicator (AR6)`**) και ελέγξτε τις τιμές αναφοράς:
+   - **`LFP HE` (base):**
+     - `GREET 2025 Multi-Indicator (AR6)`: **`50,38 kg CO₂e/kWh`** | `775,0 MJ CED` | `18,45 kg oil eq` | `0,294 m³` νερό.
+     - `ReCiPe 2016 Midpoint (H)`: **`~51,1 kg CO₂e/kWh`** | `17,7 kg oil eq` | `0,294 m³` νερό | `0,074 kg SO₂ eq` | `0,028 kg PM2.5 eq`.
+   - **`NMC811 HE` (base):**
+     - `GREET 2025 Multi-Indicator (AR6)`: **`62,43 kg CO₂e/kWh`** | `913,3 MJ CED` | `21,74 kg oil eq` | `0,290 m³` νερό *(με `nmp_rec = 0.9` & `ef_elec = 0.1` πέφτει στα **`50,13 kg CO₂e/kWh`**)*.
+     - `ReCiPe 2016 Midpoint (H)`: **`~63,2 kg CO₂e/kWh`** | `20,9 kg oil eq` | `0,290 m³` νερό | `0,569 kg SO₂ eq` | `0,173 kg PM2.5 eq`.
 
 ---
 
@@ -206,6 +219,8 @@
   Δημιουργήσατε *Empty database* αντί για **`Complete reference data`**. Φτιάξτε νέα βάση επιλέγοντας `Complete reference data` και επαναλάβετε το import.
 * **Αποσυμπιέσατε το `.zip` και δεν το βλέπει το Import:**
   Επιλέξτε απευθείας το αρχείο **`.zip`** μέσα από **File → Import → Other → JSON package zip** *(ή **Linked data (JSON-LD)**)*.
+* **Το import του `openLCA LCIA methods` (Nexus) φαίνεται να αργεί:**
+  Είναι φυσιολογικό — το πακέτο περιέχει πολλές μεθόδους και χιλιάδες characterization factors και μπορεί να χρειαστεί **1–2 λεπτά**. Περιμένετε να ολοκληρωθεί η μπάρα προόδου.
 * **Λάθος μονάδα ενέργειας (`MJ` vs `kWh`):**
   Στις διεργασίες με ιδιότητα `Energy`, το openLCA συχνά προεπιλέγει `MJ`. Ελέγξτε τόσο το `P5` (όπου η θερμότητα είναι `MJ` και το ρεύμα/προϊόν κυψέλης είναι `kWh`) όσο και το **Target unit** του `Product System` (`1.0 kWh`).
 * **Κενός `Default provider`:**
