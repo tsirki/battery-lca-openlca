@@ -35,8 +35,7 @@
 
 Κατεβάστε το πακέτο **`battery_cells_greet2025_jsonld.zip`** (238 KB) και κρατήστε το αρχείο σε μορφή ZIP:
 
-- 👉 **[Άμεση λήψη από το GitHub (`battery_cells_greet2025_jsonld.zip`)](./battery_cells_greet2025_jsonld.zip?raw=1)** *(προτεινόμενο — πάντα η πιο πρόσφατη έκδοση)*
-- [Εναλλακτική λήψη από Google Drive](https://drive.google.com/file/d/1-BAyK5kGcUCkT4xNFL-Bagu_l1nXjQOy/view?usp=sharing)
+- 👉 **[Άμεση λήψη από το GitHub (`battery_cells_greet2025_jsonld.zip`)](./battery_cells_greet2025_jsonld.zip?raw=1)**
 
 > ⚠️ **Προσοχή:** Μην αποσυμπιέσετε το `.zip`! Το openLCA εισάγει το αρχείο `.zip` απευθείας όπως είναι.
 
